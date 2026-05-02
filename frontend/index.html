@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>满堂红 · 点餐管理系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================================================
+     PAGE 1: 选台页
+     ================================================ -->
+<div class="page active" id="pageTableSelect">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">🏮</div>
+      <div>
+        <div class="brand-name">满 堂 红</div>
+        <div class="brand-sub">FULL HOUSE · CHINESE RESTAURANT</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="hdr-info" id="tsClock">--:--</div>
+      <div class="hdr-info" id="tsDate"></div>
+      <button class="hdr-btn gold" onclick="goAdmin()">⚙️ 管理后台</button>
+    </div>
+  </div>
+  <div class="ts-body">
+    <div class="top-row">
+      <div class="page-title">选择桌台开台</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot ld-empty"></div>空闲</div>
+        <div class="legend-item"><div class="legend-dot ld-dining"></div>用餐中</div>
+        <div class="legend-item"><div class="legend-dot ld-waiting"></div>待结账</div>
+      </div>
+    </div>
+    <div class="area-tabs" id="areaTabs"></div>
+    <div class="ts-grid-wrap">
+      <div class="ts-grid" id="tableGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE 2: 点餐页
+     ================================================ -->
+<div class="page" id="pageOrder">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">🏮</div>
+      <div>
+        <div class="brand-name">满 堂 红</div>
+        <div class="brand-sub">FULL HOUSE · CHINESE RESTAURANT</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);padding:6px 16px;border-radius:20px;border:1px solid rgba(212,168,67,.3)">
+      <span style="font-family:'Noto Serif SC';font-size:13px;color:var(--gold-light)">桌号</span>
+      <span style="font-family:'Noto Serif SC';font-size:19px;font-weight:700;color:var(--gold-light)" id="hdrTableNum">--</span>
+      <span style="width:1px;height:18px;background:rgba(212,168,67,.3);margin:0 6px"></span>
+      <span style="font-size:11px;color:rgba(240,192,96,.8)" id="hdrArea">--</span>
+      <span style="font-size:11px;color:rgba(240,192,96,.65);margin-left:4px" id="hdrPersons">--</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="hdr-info">服务员：<span id="hdrStaff" style="color:var(--gold-light)">--</span></span>
+      <span class="hdr-info" id="orderClock">--:--</span>
+      <button class="hdr-btn" onclick="goTableSelect()">🔄 换台</button>
+      <button class="hdr-btn gold" onclick="showBill()">📄 账单</button>
+    </div>
+  </div>
+  <div class="order-page-body">
+    <nav class="cat-nav" id="catNav"></nav>
+    <div class="menu-area">
+      <div class="menu-header">
+        <div class="menu-title" id="menuTitleText">全部菜品</div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+    <div class="order-panel">
+      <div class="panel-hdr">
+        <div class="panel-title">已选菜品 <span class="order-count" id="orderCount">0件</span></div>
+        <button class="clear-btn" onclick="clearOrder()">清空</button>
+      </div>
+      <div class="order-list" id="orderList">
+        <div class="empty-state">
+          <div class="empty-icon">🍽️</div>
+          <div class="empty-text">还没有选择菜品<br>请从左侧菜单添加</div>
+        </div>
+      </div>
+      <div class="order-summary">
+        <div class="sum-row"><span>菜品数量</span><span id="sumQty">0件</span></div>
+        <div class="sum-row"><span>小计</span><span id="sumSub">¥0.00</span></div>
+        <div class="sum-row"><span id="sumFeeLabel">服务费</span><span id="sumFee">¥0.00</span></div>
+        <div class="sum-row total"><span>合计</span><span id="sumTotal">¥0.00</span></div>
+        <input class="remark-input" placeholder="备注（口味、过敏等）">
+        <button class="pay-btn" id="payBtn" onclick="openPayModal()" disabled>💳 去结账</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE 3: 管理后台
+     ================================================ -->
+<div class="page" id="pageAdmin">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">⚙️</div>
+      <div>
+        <div class="brand-name" style="font-size:17px;letter-spacing:3px">管 理 后 台</div>
+        <div class="brand-sub">满堂红 · ADMIN PANEL</div>
+      </div>
+    </div>
+    <button class="hdr-btn gold" onclick="goTableSelect()">← 返回前台</button>
+  </div>
+  <div class="admin-body">
+    <!-- 侧边导航 -->
+    <div class="admin-sidebar">
+      <div class="admin-nav-item active" onclick="switchAdmin(this,'adminDish')">
+        <span class="admin-nav-icon">🍽️</span><span>菜品管理</span>
+      </div>
+      <div class="admin-nav-item" onclick="switchAdmin(this,'adminTable')">
+        <span class="admin-nav-icon">🪑</span><span>桌台管理</span>
+      </div>
+      <div class="admin-nav-item" onclick="switchAdmin(this,'adminCat')">
+        <span class="admin-nav-icon">📂</span><span>分类管理</span>
+      </div>
+      <div class="admin-nav-item" onclick="switchAdmin(this,'adminSettings')">
+        <span class="admin-nav-icon">🔧</span><span>系统设置</span>
+      </div>
+      <div class="admin-sidebar-footer">
+        <div class="admin-ver">满堂红点餐系统 v1.0</div>
+      </div>
+    </div>
+
+    <!-- 内容区 -->
+    <div class="admin-content">
+
+      <!-- 菜品管理 -->
+      <div class="admin-section active" id="adminDish">
+        <div class="admin-sec-header">
+          <div class="admin-sec-title">菜品管理</div>
+          <button class="primary-btn" onclick="openDishModal()">＋ 新增菜品</button>
+        </div>
+        <div class="admin-sec-body">
+          <table class="data-table" id="dishTable"></table>
+        </div>
+      </div>
+
+      <!-- 桌台管理 -->
+      <div class="admin-section" id="adminTable">
+        <div class="admin-sec-header">
+          <div class="admin-sec-title">桌台管理</div>
+          <button class="primary-btn" onclick="openTableModal()">＋ 新增桌台</button>
+        </div>
+        <div class="admin-sec-body">
+          <table class="data-table" id="tableTable"></table>
+        </div>
+      </div>
+
+      <!-- 分类管理 -->
+      <div class="admin-section" id="adminCat">
+        <div class="admin-sec-header">
+          <div class="admin-sec-title">分类管理</div>
+          <button class="primary-btn" onclick="openCatModal()">＋ 新增分类</button>
+        </div>
+        <div class="admin-sec-body">
+          <table class="data-table" id="catTable"></table>
+        </div>
+      </div>
+
+      <!-- 系统设置 -->
+      <div class="admin-section" id="adminSettings">
+        <div class="admin-sec-header">
+          <div class="admin-sec-title">系统设置</div>
+        </div>
+        <div class="admin-sec-body">
+          <div class="settings-grid">
+
+            <div class="settings-card">
+              <div class="settings-card-title">🏮 餐厅基本信息</div>
+              <div class="settings-field"><label>餐厅名称</label><input class="settings-input" id="cfgName" value="满堂红"></div>
+              <div class="settings-field"><label>餐厅地址</label><input class="settings-input" id="cfgAddr" value="北京市东城区东长安街1号"></div>
+              <div class="settings-field"><label>联系电话</label><input class="settings-input" id="cfgPhone" value="010-88888888"></div>
+              <div class="settings-field"><label>营业时间</label><input class="settings-input" id="cfgHours" value="10:00 - 22:00"></div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-title">💰 收费与支付设置</div>
+              <div class="settings-field"><label>服务费比例 (%)</label><input class="settings-input" id="cfgServiceFee" type="number" value="10" min="0" max="30"></div>
+              <div class="settings-field"><label>货币符号</label><input class="settings-input" id="cfgCurrency" value="¥"></div>
+              <div class="settings-field">
+                <label>支持的支付方式</label>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" checked> 微信支付</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" checked> 支付宝</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" checked> 银行卡</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" checked> 现金</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-title">🖨️ 打印机设置</div>
+              <div class="settings-field"><label>打印机型号</label><input class="settings-input" value="Epson TM-T88VI"></div>
+              <div class="settings-field"><label>打印机 IP 地址</label><input class="settings-input" value="192.168.1.100"></div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">自动打印账单</div><div class="toggle-sub">支付成功后自动打印</div></div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">打印厨房小票</div><div class="toggle-sub">点餐后发送厨房打印</div></div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-title">🔧 功能开关</div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">先支付模式</div><div class="toggle-sub">点餐时须先完成支付</div></div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">显示菜品图片</div><div class="toggle-sub">点餐界面展示菜品图</div></div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">允许备注</div><div class="toggle-sub">顾客可填写口味备注</div></div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">显示服务员姓名</div><div class="toggle-sub">账单上展示服务员信息</div></div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+            </div>
+
+          </div>
+          <div class="save-bar">
+            <button class="primary-btn" onclick="saveSettings()">💾 保存设置</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-body -->
+</div>
+
+<!-- ================================================
+     MODALS
+     ================================================ -->
+
+<!-- 开台 -->
+<div class="modal-overlay" id="openTableModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">开台信息</div>
+      <button class="modal-close" onclick="closeModal('openTableModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="otm-display">
+        <div class="otm-icon">🪑</div>
+        <div class="otm-num" id="otmNum">--号桌</div>
+        <div class="otm-seats" id="otmSeats">-- 人桌</div>
+      </div>
+      <div class="otm-form">
+        <div><div class="form-label">用餐人数</div><div class="person-selector" id="personSelector"></div></div>
+        <div><div class="form-label">服务员</div><input class="form-input" id="staffInput" value="小红"></div>
+        <div><div class="form-label">备注（选填）</div><input class="form-input" id="openRemark" placeholder="如：生日聚餐"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('openTableModal')">取消</button>
+      <button class="modal-btn primary" onclick="confirmOpenTable()">确认开台 · 去点餐</button>
+    </div>
+  </div>
+</div>
+
+<!-- 支付 -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">选择支付方式</div>
+      <button class="modal-close" onclick="closeModal('payModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pay-total-box">
+        <div class="pay-total-label">本次消费</div>
+        <div class="pay-total-amt"><span>¥</span><span id="payTotalDisplay">0.00</span></div>
+      </div>
+      <div class="pay-methods">
+        <div class="pay-method selected" onclick="selectPayMethod(this)"><div class="pm-icon">💚</div><div class="pm-name">微信支付</div></div>
+        <div class="pay-method" onclick="selectPayMethod(this)"><div class="pm-icon">💙</div><div class="pm-name">支付宝</div></div>
+        <div class="pay-method" onclick="selectPayMethod(this)"><div class="pm-icon">💳</div><div class="pm-name">银行卡</div></div>
+        <div class="pay-method" onclick="selectPayMethod(this)"><div class="pm-icon">💵</div><div class="pm-name">现金支付</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('payModal')">取消</button>
+      <button class="modal-btn primary" onclick="confirmPayment()">确认支付</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账单 -->
+<div class="modal-overlay" id="billModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">消费账单</div>
+      <button class="modal-close" onclick="closeModal('billModal')">✕</button>
+    </div>
+    <div class="modal-body" id="billContent"></div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('billModal')">关闭</button>
+      <button class="modal-btn primary" onclick="alert('正在发送到打印机...')">🖨️ 打印</button>
+    </div>
+  </div>
+</div>
+
+<!-- 支付成功 -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-body">
+      <div class="success-screen">
+        <span class="success-icon">✅</span>
+        <div class="success-title">支付成功！</div>
+        <div class="success-sub">感谢您的惠顾<br>菜品将陆续为您上桌<br>祝您用餐愉快 🍜</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn primary" style="flex:1" onclick="closeModal('successModal');showBill()">查看账单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑菜品 -->
+<div class="modal-overlay" id="dishModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="dishModalTitle">新增菜品</div>
+      <button class="modal-close" onclick="closeModal('dishModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="edit-form">
+        <div>
+          <div class="form-label">菜品名称 *</div>
+          <input class="form-input" id="editDishName" placeholder="如：宫保鸡丁">
+        </div>
+        <div>
+          <div class="form-label">价格 (¥) *</div>
+          <input class="form-input" type="number" id="editDishPrice" placeholder="58">
+        </div>
+        <div>
+          <div class="form-label">分类 *</div>
+          <select class="form-input" id="editDishCat"></select>
+        </div>
+        <div>
+          <div class="form-label">标签</div>
+          <select class="form-input" id="editDishTag">
+            <option value="">无标签</option>
+            <option value="招牌">招牌</option>
+            <option value="热销">热销</option>
+            <option value="新鲜">新鲜</option>
+            <option value="推荐">推荐</option>
+            <option value="辣">辣</option>
+          </select>
+        </div>
+        <div>
+          <div class="form-label">图标 Emoji</div>
+          <input class="form-input" id="editDishEmoji" placeholder="🍗" maxlength="4">
+        </div>
+        <div>
+          <div class="form-label">是否上架</div>
+          <select class="form-input" id="editDishAvail">
+            <option value="1">上架（可点）</option>
+            <option value="0">下架（不可点）</option>
+          </select>
+        </div>
+        <div class="full">
+          <div class="form-label">菜品描述</div>
+          <input class="form-input" id="editDishDesc" placeholder="简短描述，如：花生米香脆，辣而不燥">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('dishModal')">取消</button>
+      <button class="modal-btn primary" onclick="saveDish()">保存菜品</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑桌台 -->
+<div class="modal-overlay" id="tableModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title" id="tableModalTitle">新增桌台</div>
+      <button class="modal-close" onclick="closeModal('tableModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="otm-form">
+        <div><div class="form-label">桌台编号 *</div><input class="form-input" id="editTableId" placeholder="如：09、A4、T5"></div>
+        <div><div class="form-label">所属区域 *</div><input class="form-input" id="editTableArea" placeholder="如：大厅、包厢、露台"></div>
+        <div><div class="form-label">座位数 *</div><input class="form-input" type="number" id="editTableSeats" placeholder="4" min="1" max="50"></div>
+        <div>
+          <div class="form-label">图标</div>
+          <select class="form-input" id="editTableIcon">
+            <option value="🪑">🪑 普通桌</option>
+            <option value="🏮">🏮 包厢</option>
+            <option value="🌿">🌿 露台</option>
+            <option value="🌊">🌊 水景位</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('tableModal')">取消</button>
+      <button class="modal-btn primary" onclick="saveTable()">保存桌台</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑分类 -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title" id="catModalTitle">新增分类</div>
+      <button class="modal-close" onclick="closeModal('catModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="otm-form">
+        <div><div class="form-label">分类名称 *</div><input class="form-input" id="editCatName" placeholder="如：凉菜"></div>
+        <div><div class="form-label">图标 Emoji</div><input class="form-input" id="editCatIcon" placeholder="🥗" maxlength="4"></div>
+        <div><div class="form-label">排序（数字越小越靠前）</div><input class="form-input" type="number" id="editCatOrder" placeholder="1" min="1"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeModal('catModal')">取消</button>
+      <button class="modal-btn primary" onclick="saveCat()">保存分类</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
